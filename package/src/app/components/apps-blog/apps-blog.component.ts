@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { TablerIconsModule } from 'angular-tabler-icons';
+import { TablerIconComponent } from '@tabler/icons-angular';
 
 
 interface productcards {
@@ -17,7 +17,7 @@ interface productcards {
 
 @Component({
   selector: 'app-blog',
-  imports: [MatCardModule, MatChipsModule, TablerIconsModule, MatButtonModule, MatIconModule],
+  imports: [MatCardModule, MatChipsModule, TablerIconComponent, MatButtonModule, MatIconModule],
   templateUrl: './apps-blog.component.html',
 })
 export class AppBlogComponent {

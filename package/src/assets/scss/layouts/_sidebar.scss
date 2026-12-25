@@ -280,3 +280,8 @@ body {
   flex-direction: column;
   height: 100%;
 }
+.sidebarNav ng-scrollbar {
+  --scrollbar-thumb-color: color-mix(in srgb, var(--mat-sys-on-surface) 20%, transparent);
+  --scrollbar-thickness: 5px;
+  --scrollbar-track-color: transparent;
+}

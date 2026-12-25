@@ -3,14 +3,14 @@
   <!-- ============================================================== -->
   <!-- Vertical Sidebar -->
   <!-- ============================================================== -->
-  <mat-sidenav #leftsidenav [mode]="isOver ? 'over' : 'side'" [opened]="!isOver"
-    (openedChange)="onSidenavOpenedChange($event)" (closedStart)="onSidenavClosedStart()" class="sidebarNav">
+  <mat-sidenav #leftsidenav [mode]="isOver() ? 'over' : 'side'" [opened]="!isOver()"
+    class="sidebarNav">
     <div class="flex-layout">
-      <app-sidebar (toggleMobileNav)="sidenav.toggle()" [showToggle]="isOver"></app-sidebar>
+      <app-sidebar (toggleMobileNav)="leftsidenav.toggle()" [showToggle]="isOver()"></app-sidebar>
       <ng-scrollbar class="position-relative" style="height: 100%">
         <mat-nav-list class="sidebar-list">
           @for(item of navItems; track item) {
-          <app-nav-item [item]="item" (notify)="sidenav.toggle()">
+          <app-nav-item [item]="item" (notify)="leftsidenav.toggle()">
           </app-nav-item>
           }
         </mat-nav-list>
@@ -42,7 +42,7 @@
       <!-- ============================================================== -->
       <!-- VerticalHeader -->
       <!-- ============================================================== -->
-      <app-header [showToggle]="!isOver" (toggleMobileNav)="sidenav.toggle()"></app-header>
+      <app-header (toggleMobileNav)="leftsidenav.toggle()"></app-header>
 
       <div class="m-t-30">
         <!-- ============================================================== -->

@@ -1,77 +1,71 @@
-import {
-  Component,
-  HostBinding,
-  Input,
-  OnChanges,
-  Output,
-  EventEmitter,
-} from '@angular/core';
-import { NavItem } from './nav-item';
-import { Router } from '@angular/router';
-import { NavService } from '../../../../services/nav.service';
+import { Component, computed, inject, input, linkedSignal, output, untracked } from '@angular/core';
+import { Router, isActive } from '@angular/router';
+import { TablerIconComponent } from '@tabler/icons-angular';
 
-import { TranslateModule } from '@ngx-translate/core';
-import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from 'src/app/material.module';
-import { CommonModule } from '@angular/common';
+import { NavService } from '../../../../services/nav.service';
+import { NavItem } from './nav-item';
 
 @Component({
   selector: 'app-nav-item',
-  imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule],
+  imports: [TablerIconComponent, MaterialModule],
   templateUrl: './nav-item.component.html',
-  styleUrls: [],
+  host: { '[attr.aria-expanded]': 'expanded()' },
 })
-export class AppNavItemComponent implements OnChanges {
-  @Output() notify: EventEmitter<boolean> = new EventEmitter<boolean>();
+export class AppNavItemComponent {
+  private readonly router = inject(Router);
+  private readonly navService = inject(NavService);
 
-  @Input() item: NavItem | any;
+  readonly item = input.required<NavItem>();
+  readonly depth = input(0);
+  readonly notify = output<void>();
 
-  expanded: any = false;
+  /**
+   * Starts open when the current URL is inside this item, and can be toggled by click.
+   * The URL is read untracked so that navigating does not close a menu the user opened.
+   */
+  readonly expanded = linkedSignal(() => {
+    const route = this.item().route;
+    const url = untracked(this.navService.currentUrl);
+    return !!route && !!url && url.startsWith(`/${route}`);
+  });
 
-  @HostBinding('attr.aria-expanded') ariaExpanded = this.expanded;
-  @Input() depth: any;
+  private readonly routeActive = computed(() => {
+    const { route, external } = this.item();
+    return route && !external
+      ? isActive(route, this.router, {
+          paths: 'exact',
+          queryParams: 'exact',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        })
+      : null;
+  });
 
-  constructor(public navService: NavService, public router: Router) {}
+  readonly active = computed(() => this.routeActive()?.() ?? false);
 
-  ngOnChanges() {
-    const url = this.navService.currentUrl();
-    if (this.item.route && url) {
-      this.expanded = url.indexOf(`/${this.item.route}`) === 0;
-      this.ariaExpanded = this.expanded;
-    }
-  }
-
-  onItemSelected(item: NavItem) {
-    if (!item.children || !item.children.length) {
+  onItemSelected() {
+    const item = this.item();
+    if (item.children?.length) {
+      this.expanded.update((expanded) => !expanded);
+    } else {
       this.router.navigate([item.route]);
     }
-    if (item.children && item.children.length) {
-      this.expanded = !this.expanded;
-    }
-    //scroll
-    window.scroll({
-      top: 0,
-      left: 0,
-      behavior: 'smooth',
-    });
-    if (!this.expanded) {
-      if (window.innerWidth < 1024) {
-        this.notify.emit();
-      }
-    }
-  }
-
-  openExternalLink(url: string): void {
-    if (url) {
-      window.open(url, '_blank');
+    window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    if (!this.expanded() && window.innerWidth < 1024) {
+      this.notify.emit();
     }
   }
 
   onSubItemSelected(item: NavItem) {
-    if (!item.children || !item.children.length) {
-      if (this.expanded && window.innerWidth < 1024) {
-        this.notify.emit();
-      }
+    if (!item.children?.length && this.expanded() && window.innerWidth < 1024) {
+      this.notify.emit();
+    }
+  }
+
+  openExternalLink(url: string | undefined): void {
+    if (url) {
+      window.open(url, '_blank');
     }
   }
 }
